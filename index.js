@@ -10,9 +10,9 @@ document.getElementById("urlForm").addEventListener("submit", function (e) {
         return;
     }
 
-    // Is line mein dollar ($) sign sahi se laga diya hai
+    // Is line ko bilkul simple plus (+) sign wala bana diya hai jo 100% chalega
     const randomId = Math.random().toString(36).substring(2, 7);
-    const shortUrl = `https://tinyurl.com{randomId}`;
+    const shortUrl = "https://tinyurl.com" + randomId;
 
     shortUrlElement.textContent = shortUrl;
     shortUrlElement.href = urlInput; 
