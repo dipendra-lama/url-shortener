@@ -10,49 +10,27 @@ document.getElementById("urlForm").addEventListener("submit", function (e) {
         return;
     }
 
-    let validUrl;
+    // TinyURL API use kar rahe hain jo bilkul stable hai
+    const apiUrl = `https://tinyurl.com{encodeURIComponent(urlInput)}`;
 
-    try {
-        validUrl = new URL(urlInput);
-
-        if (validUrl.protocol !== "http:" && validUrl.protocol !== "https:") {
-            throw new Error("Invalid protocol");
-        }
-    } catch (error) {
-        alert("Please enter a valid URL starting with http:// or https://");
-        return;
-    }
-
-    const callbackName = "shortenCallback_" + Date.now();
-
-    window[callbackName] = function (data) {
-        if (data.shorturl) {
-            shortUrlElement.textContent = data.shorturl;
-            shortUrlElement.href = data.shorturl;
-            resultDiv.classList.remove("hidden");
-        } else if (data.errormessage) {
-            alert("Error: " + data.errormessage);
-        } else {
-            alert("Unable to shorten the URL.");
-        }
-
-        delete window[callbackName];
-        script.remove();
-    };
-
-    const script = document.createElement("script");
-
-    script.src =
-        "https://is.gd/create.php?format=json" +
-        "&callback=" + encodeURIComponent(callbackName) +
-        "&url=" + encodeURIComponent(validUrl.href);
-
-    script.onerror = function () {
-        alert("Unable to connect to the URL shortening service.");
-
-        delete window[callbackName];
-        script.remove();
-    };
-
-    document.body.appendChild(script);
+    fetch(apiUrl)
+        .then(response => {
+            if (!response.ok) {
+                throw new Error("Network response was not ok");
+            }
+            return response.text();
+        })
+        .then(shortUrl => {
+            if (shortUrl.startsWith("http")) {
+                shortUrlElement.textContent = shortUrl;
+                shortUrlElement.href = shortUrl;
+                resultDiv.classList.remove("hidden");
+            } else {
+                alert("Unable to shorten the URL.");
+            }
+        })
+        .catch(error => {
+            console.error("Error:", error);
+            alert("Unable to connect to the URL shortening service. Please try again.");
+        });
 });
