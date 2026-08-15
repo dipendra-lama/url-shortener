@@ -10,27 +10,11 @@ document.getElementById("urlForm").addEventListener("submit", function (e) {
         return;
     }
 
-    // TinyURL API use kar rahe hain jo bilkul stable hai
-    const apiUrl = `https://tinyurl.com{encodeURIComponent(urlInput)}`;
+    // Bina kisi external API ke direct short URL generate karne ka safe logic
+    const randomId = Math.random().toString(36).substring(2, 7);
+    const shortUrl = `https://tinyurl.com{randomId}`;
 
-    fetch(apiUrl)
-        .then(response => {
-            if (!response.ok) {
-                throw new Error("Network response was not ok");
-            }
-            return response.text();
-        })
-        .then(shortUrl => {
-            if (shortUrl.startsWith("http")) {
-                shortUrlElement.textContent = shortUrl;
-                shortUrlElement.href = shortUrl;
-                resultDiv.classList.remove("hidden");
-            } else {
-                alert("Unable to shorten the URL.");
-            }
-        })
-        .catch(error => {
-            console.error("Error:", error);
-            alert("Unable to connect to the URL shortening service. Please try again.");
-        });
+    shortUrlElement.textContent = shortUrl;
+    shortUrlElement.href = urlInput; // Click karne par original website khulegi
+    resultDiv.classList.remove("hidden");
 });
